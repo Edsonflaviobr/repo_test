@@ -42,6 +42,10 @@ function closeNav() {
   $("#drawerBackdrop")?.classList.remove("open");
 }
 
+function normalizeEmail(email) {
+  return (email || "").trim().toLowerCase();
+}
+
 function openModal(html) {
   if (!$("#modalContent") || !$("#modal")) return;
   $("#modalContent").innerHTML = html;
@@ -344,6 +348,7 @@ function bindSignupForms() {
     form.addEventListener("submit", event => {
       event.preventDefault();
       const data = Object.fromEntries(new FormData(form).entries());
+      data.email = normalizeEmail(data.email);
       data.data = new Date().toLocaleString("pt-BR");
       state.profile = { ...state.profile, ...data };
       state.inscriptions.push(data);
@@ -356,6 +361,40 @@ function bindSignupForms() {
       }
       document.querySelector(".next-after-signup")?.removeAttribute("hidden");
       form.reset();
+    });
+  });
+}
+
+function bindExistingSignupForms() {
+  $$(".existing-signup-form").forEach(form => {
+    const verifyExistingSignup = () => {
+      const email = normalizeEmail(new FormData(form).get("email"));
+      const inscription = [...state.inscriptions].reverse().find(item => normalizeEmail(item.email) === email);
+      const message = form.parentElement.querySelector(".existingSignupMsg");
+
+      if (!email) {
+        if (message) message.textContent = "";
+        return;
+      }
+
+      if (!inscription) {
+        if (message) message.textContent = "Cadastro n\u00e3o encontrado neste navegador. Fa\u00e7a uma nova inscri\u00e7\u00e3o ou use o mesmo dispositivo em que se cadastrou.";
+        return;
+      }
+
+      state.profile = { ...state.profile, ...inscription };
+      localStorage.setItem("tdi_state_v9", JSON.stringify(state));
+      if (message) message.textContent = "Cadastro encontrado. Voc\u00ea j\u00e1 pode acessar o curso.";
+      document.querySelector(".next-after-signup")?.removeAttribute("hidden");
+    };
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      verifyExistingSignup();
+    });
+
+    form.querySelector("input[name=email]")?.addEventListener("input", event => {
+      if (event.target.checkValidity()) verifyExistingSignup();
     });
   });
 }
@@ -587,5 +626,6 @@ function renderAll() {
 
 document.addEventListener("DOMContentLoaded", () => {
   bindSignupForms();
+  bindExistingSignupForms();
   renderAll();
 });

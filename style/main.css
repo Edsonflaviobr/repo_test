@@ -496,6 +496,35 @@ button, a { cursor: pointer; }
   margin: 8px auto 0;
 }
 
+.existing-signup {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.link-button {
+  border: 0;
+  background: transparent;
+  color: var(--green);
+  padding: 0;
+  font-weight: 800;
+  text-decoration: underline;
+}
+
+.existing-signup-form {
+  margin-top: 12px;
+}
+
+.existing-signup-form input {
+  grid-column: 1 / -1;
+}
+
+.existingSignupMsg {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-weight: 700;
+}
+
 .dashboard,
 .course-cover {
   scroll-margin-top: 86px;
@@ -1003,8 +1032,36 @@ label {
 
 @media (max-width: 1000px) {
   .home-hero {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
     min-height: auto;
+    gap: 18px;
+    align-items: stretch;
+  }
+
+  .home-copy {
+    display: contents;
+  }
+
+  .home-copy .kicker {
+    order: 1;
+  }
+
+  .home-copy h1 {
+    order: 2;
+  }
+
+  .home-copy p:not(.kicker) {
+    order: 3;
+  }
+
+  .hero-media {
+    order: 4;
+  }
+
+  .hero-actions {
+    order: 5;
+    margin-top: 0;
   }
 
   .quickCards,
